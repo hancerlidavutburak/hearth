@@ -13,6 +13,26 @@ off. You own the folder; you back it up in git; nobody can take it away.
 
 > Hearth (n.): the fireplace at the centre of a home. The crew gathers around one fire.
 
+## The test that proves it: three vendors, one question
+Ask **three AIs from three different companies** the same question, each one reading only Hearth:
+
+> "Where did we leave off, and what's next?"
+
+| Run | AI | How it read Hearth |
+|---|---|---|
+| 1 | Grok (xAI), agent CLI | on disk |
+| 2 | Codex (OpenAI), agent CLI | on disk |
+| 3 | GLM (Zhipu), web chat | uploaded `export/hearth-full.md` |
+
+If all three give the **same, correct** answer (same last session, same open items, same next step), your memory is
+portable: lose any one vendor and the next one carries on. If one of them gets it wrong, the log tells you which
+model said what, and the fix goes into the rules.
+
+The first owner ran exactly this drill, without the main AI (Claude) involved at all. All three got the last session
+and the next step right. The web chat, which couldn't write to disk, handed back a "To add to Hearth" block instead;
+it also made two small slips (claiming it had "saved" something, and a video link nobody could verify), both caught
+and logged. That run is why Hearth exists in this form.
+
 ## The idea in one picture
 
 ```
@@ -65,10 +85,7 @@ another agent's identity, mis-attributed actions, a stored XSS that two AIs foun
      overwrites `AGENTS.md`).
    - **Web chats (ChatGPT, Grok, Gemini, GLM, Kimi, DeepSeek…):** run `scripts/build-export` and upload
      `export/hearth-full.md`, or connect your private repository if the chat supports it.
-4. Start a session with "where did we leave off?" and watch which agent answers correctly from the log.
-
-**A drill worth doing:** ask the same question to three different vendors' AIs, each reading only Hearth. If all three
-answer correctly, your memory has survived the loss of any single vendor.
+4. Run the three-vendor test from the top of this page.
 
 ## Layout
 | Path | What |
