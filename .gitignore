@@ -1,0 +1,9 @@
+# generated package (rebuild with scripts/build-export)
+export/*.md
+# secrets never belong here
+.env
+.env.*
+*.pem
+*.p8
+# backups written by install-agents live next to the tools' files, not here
+.DS_Store

@@ -1,0 +1,45 @@
+#!/bin/bash
+# Points other AI tools on this machine at Hearth: writes a short block into each tool's GLOBAL instruction file.
+# If a Hearth block exists it is backed up and REPLACED; otherwise the block is prepended. The rest of the file is
+# untouched. Safe to run again.
+#
+# Usage:  scripts/install-agents            (Hearth = the folder this script lives in)
+#         HEARTH=/path/to/hearth scripts/install-agents
+set -euo pipefail
+H="${HEARTH:-$(cd "$(dirname "$0")/.." && pwd)}"
+BLOCK="<!-- hearth:begin -->
+# Hearth: the shared memory of my AI crew
+My memory, rules and roles live in Hearth: **$H**
+At the start of every session, read and follow:
+1. $H/AGENTS.md  (main instructions: crew, signatures, how to update Hearth, secrets rule)
+2. $H/wiki/crew.md  (find YOUR name by your tool; not listed → introduce yourself by your tool's name and ask me for one)
+3. $H/wiki/rules/working-rules.md  (mandatory working rules for everyone)
+4. $H/wiki/index.md  (page catalogue)
+Write lasting knowledge to the Hearth wiki, not to your own memory feature, and sign it: — <Name> (<model>), date.
+<!-- hearth:end -->"
+
+install() {
+  local f="$1"
+  mkdir -p "$(dirname "$f")"
+  if [ -f "$f" ] && grep -q "hearth:begin" "$f"; then
+    cp "$f" "$f.bak-hearth-$(date +%Y%m%d%H%M)"
+    python3 - "$f" "$BLOCK" <<'PY'
+import re, sys
+f, block = sys.argv[1], sys.argv[2]
+s = open(f, encoding="utf-8").read()
+s = re.sub(r"<!-- hearth:begin -->.*?<!-- hearth:end -->", lambda m: block, s, count=1, flags=re.S)
+open(f, "w", encoding="utf-8").write(s)
+PY
+    echo "updated: $f"
+    return
+  fi
+  [ -f "$f" ] && cp "$f" "$f.bak-hearth-$(date +%Y%m%d%H%M)"
+  { printf '%s\n\n' "$BLOCK"; [ -f "$f" ] && cat "$f"; } > "$f.tmp"
+  mv "$f.tmp" "$f"
+  echo "written: $f"
+}
+
+install "$HOME/.codex/AGENTS.md"    # OpenAI Codex (CLI and app): global instructions
+install "$HOME/.gemini/GEMINI.md"   # Gemini CLI / Google Antigravity: global rules
+install "$HOME/.grok/AGENTS.md"     # Grok Build: global instructions
+# Claude Code: add "@<path-to-hearth>/AGENTS.md" to ~/.claude/CLAUDE.md yourself (it supports imports).
